@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>图片分类工具 · 使用说明</title>
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --bg-grad-1: #eef2ff;
+    --bg-grad-2: #fdf2f8;
+    --surface: rgba(255, 255, 255, 0.65);
+    --surface-solid: #ffffff;
+    --border: rgba(15, 23, 42, 0.08);
+    --text: #1e293b;
+    --text-soft: #64748b;
+    --accent: #6366f1;
+    --accent-2: #ec4899;
+    --accent-grad: linear-gradient(135deg, #6366f1 0%, #ec4899 100%);
+    --shadow: 0 10px 40px -12px rgba(99, 102, 241, 0.25);
+    --kbd-bg: #ffffff;
+    --kbd-border: rgba(15, 23, 42, 0.15);
+  }
+  [data-theme="dark"] {
+    --bg: #0b0f1a;
+    --bg-grad-1: #111827;
+    --bg-grad-2: #1e1b2e;
+    --surface: rgba(30, 41, 59, 0.55);
+    --surface-solid: #111827;
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #e2e8f0;
+    --text-soft: #94a3b8;
+    --accent: #818cf8;
+    --accent-2: #f472b6;
+    --accent-grad: linear-gradient(135deg, #818cf8 0%, #f472b6 100%);
+    --shadow: 0 10px 40px -12px rgba(129, 140, 248, 0.35);
+    --kbd-bg: #1e293b;
+    --kbd-border: rgba(255, 255, 255, 0.18);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(1200px 600px at 80% -10%, var(--bg-grad-2), transparent 60%),
+      radial-gradient(1000px 500px at -10% 10%, var(--bg-grad-1), transparent 55%),
+      var(--bg);
+    min-height: 100vh;
+    line-height: 1.7;
+    padding: 0 20px 80px;
+    transition: background .4s ease, color .4s ease;
+  }
+
+  /* 顶栏 */
+  header {
+    position: sticky; top: 0; z-index: 50;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 4px;
+    backdrop-filter: blur(12px);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 36px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: var(--accent-grad);
+    display: grid; place-items: center;
+    font-size: 20px; box-shadow: var(--shadow);
+  }
+  .brand h1 { font-size: 19px; font-weight: 700; letter-spacing: .3px; }
+  .brand p { font-size: 12.5px; color: var(--text-soft); }
+
+  .theme-toggle {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 14px; border-radius: 999px; cursor: pointer;
+    background: var(--surface-solid); border: 1px solid var(--border);
+    color: var(--text); font-size: 13px; font-weight: 600;
+    transition: transform .2s cubic-bezier(.16,1,.3,1), box-shadow .2s;
+    user-select: none;
+  }
+  .theme-toggle:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+
+  .wrap { max-width: 920px; margin: 0 auto; }
+
+  /* Hero */
+  .hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 44px 40px;
+    margin-bottom: 28px;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(18px) saturate(180%);
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ""; position: absolute; inset: 0;
+    background: var(--accent-grad); opacity: .07; pointer-events: none;
+  }
+  .hero h2 {
+    font-size: 32px; line-height: 1.25; font-weight: 800; margin-bottom: 14px;
+    background: var(--accent-grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero p { font-size: 15.5px; color: var(--text-soft); max-width: 640px; }
+  .hero .tags { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 10px; }
+  .tag {
+    font-size: 12.5px; font-weight: 600; padding: 6px 14px; border-radius: 999px;
+    background: var(--surface-solid); border: 1px solid var(--border); color: var(--text-soft);
+  }
+
+  /* 卡片 */
+  section { margin-bottom: 26px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px 30px;
+    backdrop-filter: blur(14px) saturate(160%);
+    box-shadow: 0 6px 24px -16px rgba(15, 23, 42, .25);
+    transition: transform .25s cubic-bezier(.16,1,.3,1), box-shadow .25s;
+  }
+  .card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+  .card h3 {
+    font-size: 19px; font-weight: 700; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .card h3 .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--accent-grad); box-shadow: 0 0 0 4px rgba(99,102,241,.15);
+  }
+  .card p, .card li { font-size: 14.5px; color: var(--text-soft); }
+  .card ul { padding-left: 20px; margin: 8px 0; }
+  .card li { margin: 6px 0; }
+  .card b { color: var(--text); font-weight: 650; }
+
+  /* 布局示意 */
+  .layout {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+    margin: 18px 0 4px;
+  }
+  .pane {
+    border-radius: 14px; padding: 16px 12px; text-align: center;
+    background: var(--surface-solid); border: 1px solid var(--border);
+    font-size: 13px; font-weight: 600;
+  }
+  .pane small { display: block; font-weight: 400; color: var(--text-soft); margin-top: 6px; font-size: 11.5px; }
+  .pane.c1 { background: linear-gradient(135deg, rgba(99,102,241,.14), rgba(99,102,241,.04)); }
+  .pane.c2 { background: linear-gradient(135deg, rgba(236,72,153,.14), rgba(236,72,153,.04)); }
+  .pane.c3 { background: linear-gradient(135deg, rgba(16,185,129,.14), rgba(16,185,129,.04)); }
+  .pane.c4 { background: linear-gradient(135deg, rgba(245,158,11,.14), rgba(245,158,11,.04)); }
+
+  /* 快捷键表 */
+  .keys { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 6px; }
+  .keyrow {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 12px 16px; border-radius: 14px;
+    background: var(--surface-solid); border: 1px solid var(--border);
+  }
+  .keyrow span { font-size: 13.5px; color: var(--text-soft); }
+  kbd {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px; padding: 4px 9px; border-radius: 8px;
+    background: var(--kbd-bg); border: 1px solid var(--kbd-border);
+    border-bottom-width: 2px; color: var(--text); white-space: nowrap;
+  }
+  kbd + kbd { margin-left: 4px; }
+
+  /* 提示框 */
+  .note {
+    margin-top: 16px; padding: 14px 18px; border-radius: 14px;
+    background: rgba(99,102,241,.08); border: 1px solid rgba(99,102,241,.2);
+    font-size: 13.5px; color: var(--text-soft);
+  }
+  .note b { color: var(--accent); }
+
+  .filebox {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px; background: var(--surface-solid); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 14px; margin: 6px 0;
+    color: var(--text); word-break: break-all;
+  }
+
+  footer {
+    text-align: center; color: var(--text-soft); font-size: 12.5px;
+    margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--border);
+  }
+
+  @media (max-width: 720px) {
+    .layout { grid-template-columns: repeat(2, 1fr); }
+    .keys { grid-template-columns: 1fr; }
+    .hero { padding: 32px 24px; }
+    .hero h2 { font-size: 26px; }
+    .card { padding: 22px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">🖼️</div>
+    <div>
+      <h1>图片分类工具</h1>
+      <p>本地图片浏览 · 旋转 · 拖拽归类 · 一键命名</p>
+    </div>
+  </div>
+  <div class="theme-toggle" id="themeToggle" title="切换明暗主题">
+    <span id="themeIcon">🌙</span><span id="themeText">深色</span>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="hero">
+    <h2>把散落的图片，快速分进正确的文件夹</h2>
+    <p>一个纯本地、无需联网的桌面小工具。左侧挑图、中间预览旋转、右侧拖拽归类，再配合「常用文件名」一键复制文字，日常分类效率拉满。所有数据都只存在你电脑上。</p>
+    <div class="tags">
+      <span class="tag">🖱️ 拖拽归类</span>
+      <span class="tag">🔄 图片旋转</span>
+      <span class="tag">🗑️ 回收站删除</span>
+      <span class="tag">📋 常用文件名</span>
+      <span class="tag">💾 自动记忆目录</span>
+    </div>
+  </div>
+
+  <section>
+    <div class="card">
+      <h3><span class="dot"></span>四栏布局一览</h3>
+      <div class="layout">
+        <div class="pane c1">① 源目录树<small>展开挑选图片</small></div>
+        <div class="pane c2">② 预览区<small>翻看 / 旋转</small></div>
+        <div class="pane c3">③ 目标目录树<small>拖入归类</small></div>
+        <div class="pane c4">④ 常用文件名<small>点选复制文字</small></div>
+      </div>
+      <p style="margin-top:14px">窗口四栏宽度可以自由拖动调整，左侧选好源目录、右侧选好目标根目录后即可开始工作。</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <h3><span class="dot"></span>核心操作</h3>
+      <ul>
+        <li><b>左侧（源目录树）</b>：点「选择源目录」后，目录以树形展示，点「＋」才展开子文件夹；点图片文件即在中部预览；支持递归子文件夹，翻看会自动展开并高亮当前文件。</li>
+        <li><b>中间（预览区）</b>：自动缩放适配；<b>← / →</b> 顺序翻看；<b>↑ / ↓</b> 旋转；点击图片后焦点锁定预览区，方向键只服务预览。</li>
+        <li><b>右侧（目标目录树）</b>：点「选择目标根目录（一级）」，其下子目录（二级及更深）以树形展开；把中间图片<b>拖到某个目录节点</b>即移动 / 复制进去；拖入后不会自动展开，保持清爽。</li>
+        <li><b>新建子目录</b>：右侧「＋ 新建子目录」按钮，在选中目录（或根）下建文件夹，建完父目录会自动展开。</li>
+        <li><b>重命名后归类</b>：中间「新文件名」框点击自动全选，输入新文件名（<b>只改名、后缀不变</b>）；按 <b>回车</b> 即把当前图以该名拷贝到右侧选中目录。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <h3><span class="dot"></span>快捷键</h3>
+      <div class="keys">
+        <div class="keyrow"><span>上一张 / 下一张</span><span><kbd>←</kbd><kbd>→</kbd></span></div>
+        <div class="keyrow"><span>向右旋转 90°</span><span><kbd>↑</kbd></span></div>
+        <div class="keyrow"><span>向左旋转 90°</span><span><kbd>↓</kbd></span></div>
+        <div class="keyrow"><span>删除到回收站</span><span><kbd>Delete</kbd></span></div>
+        <div class="keyrow"><span>保存旋转结果</span><span><kbd>Ctrl</kbd><kbd>S</kbd></span></div>
+        <div class="keyrow"><span>回车按新名拷贝</span><span><kbd>Enter</kbd></span></div>
+      </div>
+      <div class="note">💡 <b>提示</b>：旋转过的图片，拖拽落盘时会把旋转角度一起烘焙进目标文件；按 <b>Ctrl+S</b> 则把旋转写回原图。在「新文件名」输入框里打字时，方向键用于移动光标，不会误触旋转 / 翻看。</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <h3><span class="dot"></span>常用文件名（第 4 栏）</h3>
+      <p>按<b>目标目录</b>管理一组常用文件名，一个目录可对应多个，一行一个：</p>
+      <ul>
+        <li>在右侧树<b>选中某个目录</b>，第 4 栏立即列出该目录对应的常用文件名；</li>
+        <li><b>单击</b>某个文件名 → 把该文字<b>复制到剪贴板</b>（同时填入「新文件名」框，方便后续手动归类）；</li>
+        <li>下方输入框 + 「增加」可新增常用名（自动去重），「删除」可移除选中项；</li>
+        <li>所有预设持久保存，下次打开还在。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <h3><span class="dot"></span>设置与数据文件</h3>
+      <p>工具会把它记住的内容写在<b>程序所在目录</b>下，方便随身携带：</p>
+      <div class="filebox">图片分类.exe  ← 主程序（单文件，拷贝即用）</div>
+      <div class="filebox">settings.json  ← 上次选择的源目录 / 目标根目录（下次自动打开）</div>
+      <div class="filebox">presets.json   ← 各目录的「常用文件名」预设</div>
+      <div class="note">💡 <b>自动恢复</b>：重新打开程序时，若上次记录的目录还存在，会自动加载（保持收起状态，不弹窗）；目录已被删除则自动跳过，不影响启动。</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <h3><span class="dot"></span>如何运行</h3>
+      <ul>
+        <li><b>方式一（推荐）</b>：直接双击 <b>图片分类.exe</b>，单文件、无需安装任何库，拷贝到其他电脑也能运行。</li>
+        <li><b>方式二（源码）</b>：先装好 Python 与依赖（Pillow、send2trash），双击 <b>启动.bat</b>，或运行 <code>venv\Scripts\python.exe 图片分类.py</code>。</li>
+      </ul>
+      <div class="note">⚠️ <b>小提醒</b>：极少数精简版 Windows 若提示缺少 <b>vcruntime140.dll</b>，安装「Microsoft Visual C++ Redistributable」即可，不影响 exe 本身。</div>
+    </div>
+  </section>
+
+  <footer>
+    图片分类工具 · 本地运行，数据不出本机 &nbsp;|&nbsp; 如需新增功能（撤销、批量、缩略图等）可随时反馈
+  </footer>
+
+</div>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var toggle = document.getElementById('themeToggle');
+    var icon = document.getElementById('themeIcon');
+    var text = document.getElementById('themeText');
+    var KEY = 'image-sorter-theme';
+
+    function apply(theme) {
+      root.setAttribute('data-theme', theme);
+      var dark = theme === 'dark';
+      icon.textContent = dark ? '☀️' : '🌙';
+      text.textContent = dark ? '浅色' : '深色';
+    }
+
+    var saved = localStorage.getItem(KEY);
+    if (!saved) {
+      saved = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    apply(saved);
+
+    toggle.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      apply(next);
+      try { localStorage.setItem(KEY, next); } catch (e) {}
+    });
+  })();
+</script>
+
+</body>
+</html>

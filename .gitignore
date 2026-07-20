@@ -1,0 +1,17 @@
+# Python / 构建产物
+__pycache__/
+*.pyc
+venv/
+build/
+dist/
+*.spec
+
+# 运行时生成的用户数据（每台机器不同，按需保留可删除下行）
+settings.json
+presets.json
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
